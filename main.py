@@ -1,26 +1,28 @@
 """The Perfect Iced Matcha Latte in Grams: write the entry to /output/entry.txt and stdout."""
-import os
+# Vivid green layers, whisked glossy and poured over cold milk.
+from pathlib import Path
 
 LIMIT = 500
-ENTRY = 'Iced matcha latte (350 ml)\nWhisk 4 g ceremonial matcha with 40 g water at 75 C in a W motion until glossy, no lumps. Stir in 10 g honey or sugar syrup. Fill a glass with 120 g ice, pour 180 g cold milk, then float the matcha slowly over the back of a spoon for clean layers. Tip: 1:10 matcha-to-water keeps it vivid, never bitter; stir once before drinking.'
-OUTPUT_PATH = "/output/entry.txt"
+ENTRY = 'Iced matcha latte, 350 ml\nSift-whisk 4 g ceremonial matcha into 40 g water at 75 C, moving in a W until shiny and lump-free. Mix in 10 g honey or sugar syrup. Add 120 g ice to a glass, pour over 180 g cold milk, then drizzle the matcha down the back of a spoon so the layers stay sharp. The 1:10 matcha-to-water ratio keeps the green vivid without bitterness; give it one stir and drink.'
 
 
-def _valid(text):
-    return 0 < len(text.strip()) and len(text) <= LIMIT
+def sanity(text):
+    if len(text.strip()) == 0:
+        raise ValueError("empty")
+    if len(text) > LIMIT:
+        raise ValueError("too long")
 
 
-def main():
-    if not _valid(ENTRY):
-        raise ValueError(f"entry must be non-blank and at most {LIMIT} characters")
+def produce():
+    sanity(ENTRY)
+    dest = Path("/output/entry.txt")
     try:
-        os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-        with open(OUTPUT_PATH, "w", encoding="utf-8") as fh:
-            fh.write(ENTRY)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(ENTRY, encoding="utf-8")
     except OSError:
         pass
     print(ENTRY)
 
 
 if __name__ == "__main__":
-    main()
+    produce()
